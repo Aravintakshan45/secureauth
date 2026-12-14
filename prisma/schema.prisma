@@ -1,0 +1,137 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  CHEF_CHANTIER
+  CONDUCTEUR
+  COMPTABLE
+  COLLABORATEUR
+  PARTICULIER
+}
+
+enum StatutUtilisateur {
+  ACTIF
+  DESACTIVE
+}
+
+enum Permission {
+  CATALOGUE
+  COMMANDES
+  SUIVI
+  STATISTIQUES
+  REAPPROVISIONNEMENT
+  INVENTAIRE
+  CORBEILLE
+  UTILISATEURS
+}
+
+model User {
+  id             String            @id @default(cuid())
+  username       String            @unique @map("identifiant")
+  name           String            @map("nom_affichage")
+  role           Role              @default(CHEF_CHANTIER)
+  statut         StatutUtilisateur @default(ACTIF)
+  email          String            @unique
+  emailVerified  Boolean           @default(false)
+  image          String?
+  chantierFixeId String?           @map("chantier_fixe_id")
+  chantierFixe   Chantier?         @relation("ChantierFixe", fields: [chantierFixeId], references: [id], onDelete: SetNull)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  chantiers      UtilisateurChantier[]
+  permissions    UtilisateurPermission[]
+  sessions       Session[]
+  accounts       Account[]
+
+  @@index([role])
+  @@index([statut])
+  @@index([chantierFixeId])
+  @@map("utilisateurs")
+}
+
+model Chantier {
+  id                String @id @default(cuid())
+  nom               String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  utilisateursFixes User[] @relation("ChantierFixe")
+  utilisateurs      UtilisateurChantier[]
+
+  @@map("chantiers")
+}
+
+model UtilisateurPermission {
+  utilisateurId String
+  permission    Permission
+  utilisateur   User @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, permission])
+  @@map("utilisateur_permissions")
+}
+
+model UtilisateurChantier {
+  utilisateurId String
+  chantierId    String
+  utilisateur   User     @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  chantier      Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, chantierId])
+  @@index([chantierId])
+  @@map("utilisateur_chantiers")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+

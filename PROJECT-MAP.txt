@@ -1,0 +1,14 @@
+SecureAuth project map
+
+src/app/                 Next.js pages and API route
+src/app/api/auth/...     HTTP endpoint received by Next.js
+src/lib/auth.ts          Better Auth server configuration
+src/lib/auth-client.ts   React/browser client for Better Auth
+src/lib/prisma.ts        Prisma Client + PostgreSQL driver adapter
+src/components/          Reusable React UI components
+prisma/schema.prisma     Database table definitions
+prisma.config.ts         Prisma 7 CLI/database configuration
+.env.example             Environment variable template
+
+Request flow:
+React -> HTTPS -> Next.js auth route -> Better Auth -> Prisma -> PostgreSQL
