@@ -1,32 +1,27 @@
-import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export default function HomePage() {
-  return (
-    <main className="landing-page">
-      <nav className="top-nav">
-        <Link className="brand" href="/">SecureAuth</Link>
-        <div className="nav-links">
-          <Link href="/login">Log in</Link>
-          <Link className="nav-cta" href="/signup">Create account</Link>
-        </div>
-      </nav>
+export const dynamic = "force-dynamic";
 
-      <section className="hero">
-        <p className="eyebrow">LEARN AUTHENTICATION BY BUILDING</p>
-        <h1>Understand every step of a secure login.</h1>
-        <p className="hero-copy">A hands-on Next.js project connecting Better Auth, Prisma ORM and PostgreSQL.</p>
-        <div className="hero-actions">
-          <Link className="primary-link" href="/signup">Create a practice account</Link>
-          <Link className="text-link" href="/login">I already have an account</Link>
-        </div>
-      </section>
+export default async function HomePage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-      <section className="steps-grid">
-        <article><span>01</span><h2>React</h2><p>Collects the user's signup or login details.</p></article>
-        <article><span>02</span><h2>Better Auth</h2><p>Checks credentials and manages sessions.</p></article>
-        <article><span>03</span><h2>Prisma</h2><p>Runs type-safe database operations.</p></article>
-        <article><span>04</span><h2>PostgreSQL</h2><p>Stores users, accounts and sessions.</p></article>
-      </section>
-    </main>
-  );
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { statut: true },
+  });
+
+  if (!user || user.statut === "DESACTIVE") {
+    redirect("/login");
+  }
+
+  redirect("/dashboard");
 }

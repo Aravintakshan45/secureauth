@@ -1,0 +1,11 @@
+"use client";
+import { useMemo, useState } from "react";
+import { demoProducts } from "@/lib/magorder-demo-data";
+
+export default function CataloguePage() {
+  const [query,setQuery]=useState(""); const [category,setCategory]=useState("Toutes");
+  const categories=["Toutes",...Array.from(new Set(demoProducts.map(p=>p.categorie)))];
+  const rows=useMemo(()=>demoProducts.filter(p=>(category==="Toutes"||p.categorie===category)&&`${p.sku} ${p.designation}`.toLowerCase().includes(query.toLowerCase())),[query,category]);
+  return <div className="mo-page"><PageHead eyebrow="MAGASIN" title="Catalogue articles" subtitle="Recherchez une référence et consultez sa disponibilité."/><div className="mo-toolbar"><input className="mo-search" placeholder="Rechercher une référence, une désignation…" value={query} onChange={e=>setQuery(e.target.value)}/><select className="mo-select" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select><span className="mo-count">{rows.length} article(s)</span></div><div className="mo-panel"><div className="mo-table-wrap"><table className="mo-table"><thead><tr><th>Référence</th><th>Désignation</th><th>Catégorie</th><th>Emplacement</th><th>Disponible</th><th>Conditionnement</th><th>Action</th></tr></thead><tbody>{rows.map(p=><tr key={p.sku}><td className="mo-strong">{p.sku}</td><td><b>{p.designation}</b><small className="mo-cell-sub">{p.description}</small></td><td>{p.categorie}</td><td>{p.emplacement}</td><td><span className={p.disponible<=p.seuil?"mo-stock-low":"mo-stock-ok"}>{p.disponible} {p.unite}</span></td><td>{p.conditionnement} / lot</td><td><button className="mo-button mo-button-light" onClick={()=>alert("Démo : le panier de commande sera connecté dans la prochaine étape.")}>Ajouter</button></td></tr>)}</tbody></table></div></div><p className="mo-demo-note">Catalogue illustratif. Les prix d’achat ne sont pas affichés dans cette vue.</p></div>;
+}
+function PageHead({eyebrow,title,subtitle}:{eyebrow:string;title:string;subtitle:string}){return <div className="mo-page-heading"><div><p className="mo-eyebrow">{eyebrow}</p><h1>{title}</h1><p className="mo-subtitle">{subtitle}</p></div><span className="mo-demo-pill">DÉMO</span></div>}

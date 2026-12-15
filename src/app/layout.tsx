@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./magorder.css";
 
 export const metadata: Metadata = {
-  title: "SecureAuth Practice",
-  description: "Learn Better Auth, Prisma, PostgreSQL and Next.js.",
+  title: "DELAMOTTE MagOrder",
+  description: "DELAMOTTE internal ordering and stock management.",
 };
 
 export default function RootLayout({
